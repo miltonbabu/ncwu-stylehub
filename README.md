@@ -329,9 +329,9 @@ The sign-in page includes **Quick demo access** buttons that fill these credenti
 | Role | Email | Password | Access |
 | --- | --- | --- | --- |
 | Customer | `user@shop.ncwu.site` | `demo@123` | Storefront, cart, checkout, orders, wishlist, reviews |
-| Admin | `admin@shop.ncwu.site` | `t00` | Full back office. Only one admin session can be active at a time; a new sign-in replaces the old one |
+| Admin | `admin@shop.ncwu.site` locally, `md.milton@qq.com` on the current EC2 deployment | `t00` | Full back office. Only one admin session can be active at a time; a new sign-in replaces the old one |
 
-> **Important:** the backend creates the `admin@shop.ncwu.site` administrator on every startup, so these credentials always work. Override them with `ADMIN_EMAIL` and `ADMIN_PASSWORD`. The read-only demo administrator has been removed.
+> **Important:** the backend creates the administrator from `ADMIN_EMAIL` and `ADMIN_PASSWORD` on every startup, so the configured credentials always work. The default is `admin@shop.ncwu.site` / `t00`; the EC2 deployment sets `ADMIN_EMAIL=md.milton@qq.com`. The Quick demo access button fills the correct address for localhost or the deployed domain, and `NEXT_PUBLIC_DEMO_ADMIN_EMAIL` / `NEXT_PUBLIC_DEMO_ADMIN_PASSWORD` override it. The read-only demo administrator has been removed.
 
 ### 5. Smoke test
 

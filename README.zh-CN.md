@@ -329,9 +329,9 @@ npm run dev
 | 角色 | 邮箱 | 密码 | 权限 |
 | --- | --- | --- | --- |
 | 顾客 | `user@shop.ncwu.site` | `demo@123` | 店面、购物车、结算、订单、收藏、评价 |
-| 管理员 | `admin@shop.ncwu.site` | `t00` | 完整后台。同一时间只允许一个管理员会话，再次登录会替换旧会话 |
+| 管理员 | 本地为 `admin@shop.ncwu.site`，当前 EC2 部署为 `md.milton@qq.com` | `t00` | 完整后台。同一时间只允许一个管理员会话，再次登录会替换旧会话 |
 
-> **重要：** 后端每次启动都会创建 `admin@shop.ncwu.site` 管理员，因此该账号始终可登录。可用 `ADMIN_EMAIL`、`ADMIN_PASSWORD` 覆盖。只读演示管理员已移除。
+> **重要：** 后端每次启动都会按 `ADMIN_EMAIL` 和 `ADMIN_PASSWORD` 创建管理员，因此配置的账号始终可登录。默认值为 `admin@shop.ncwu.site` / `t00`；EC2 部署将 `ADMIN_EMAIL` 设为 `md.milton@qq.com`。快速演示按钮会根据 localhost 或线上域名自动填入正确邮箱，也可用 `NEXT_PUBLIC_DEMO_ADMIN_EMAIL`、`NEXT_PUBLIC_DEMO_ADMIN_PASSWORD` 覆盖。只读演示管理员已移除。
 
 ### 5. 冒烟测试
 

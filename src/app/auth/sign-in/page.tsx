@@ -18,6 +18,18 @@ function SignInContent() {
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
+  // The administrator account is created by the backend from ADMIN_EMAIL, which
+  // differs between a local run and the EC2 deployment. Fill the address that
+  // actually exists in each environment, and allow env overrides.
+  const fillDemoAdmin = () => {
+    const envEmail = process.env.NEXT_PUBLIC_DEMO_ADMIN_EMAIL;
+    const host = typeof window === "undefined" ? "" : window.location.hostname;
+    const isLocal = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(host);
+    setEmail(envEmail || (isLocal ? "admin@shop.ncwu.site" : "md.milton@qq.com"));
+    setPassword(process.env.NEXT_PUBLIC_DEMO_ADMIN_PASSWORD || "t00");
+    setError("");
+  };
+
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
@@ -115,11 +127,7 @@ function SignInContent() {
             </button>
             <button
               type="button"
-              onClick={() => {
-                setEmail("admin@shop.ncwu.site");
-                setPassword("t00");
-                setError("");
-              }}
+              onClick={fillDemoAdmin}
               className="cursor-pointer rounded-xl border border-white/70 bg-white px-3 py-2.5 text-left text-xs font-semibold text-brand-text shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary hover:text-primary"
             >
               <span className="block text-sm">Admin</span>
