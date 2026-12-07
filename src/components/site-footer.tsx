@@ -68,17 +68,17 @@ export function SiteFooter() {
   if (pathname?.startsWith("/admin")) return null;
 
   return (
-    <footer className="bg-footer-gradient mt-16 border-t border-white/10 text-white">
-      <div className="mx-auto grid max-w-7xl gap-9 px-4 py-12 sm:px-6 sm:py-14 md:grid-cols-4">
-        <div>
+    <footer className="bg-footer-gradient mt-16 border-t border-white/10 pb-24 text-white lg:pb-0">
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-8 px-4 py-9 sm:px-6 sm:py-12 md:grid-cols-4 md:gap-9">
+        <div className="col-span-2 md:col-span-1">
           <Link href="/" aria-label="NCWU StyleHub home" className="inline-flex rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
             <BrandLogo inverted />
           </Link>
-          <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/70">
+          <p className="mt-3 max-w-xs text-[13px] leading-relaxed text-white/70 sm:mt-4 sm:text-sm">
             Everyday style, considered. Discover pieces you&apos;ll reach for again and again,
             at prices that feel right.
           </p>
-          <div className="mt-5 flex gap-2.5">
+          <div className="mt-4 flex gap-2.5 sm:mt-5">
             <button
               type="button"
               onClick={() => showComingSoon("Facebook page")}
@@ -109,9 +109,9 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div>
-          <h3 className="font-heading text-xs font-semibold uppercase tracking-[0.14em] text-white">Shop</h3>
-          <ul className="mt-4 space-y-2.5 text-sm text-white/65">
+        <div className="col-span-1">
+          <h3 className="font-heading text-[11px] font-semibold uppercase tracking-[0.14em] text-white sm:text-xs">Shop</h3>
+          <ul className="mt-3 space-y-2 text-[13px] text-white/65 sm:mt-4 sm:space-y-2.5 sm:text-sm">
             <li><Link href="/shop" className="cursor-pointer transition-colors hover:text-white">All Products</Link></li>
             <li><Link href="/shop?category=t-shirts" className="cursor-pointer transition-colors hover:text-white">T-Shirts</Link></li>
             <li><Link href="/shop?category=dresses" className="cursor-pointer transition-colors hover:text-white">Dresses</Link></li>
@@ -120,9 +120,9 @@ export function SiteFooter() {
           </ul>
         </div>
 
-        <div>
-          <h3 className="font-heading text-xs font-semibold uppercase tracking-[0.14em] text-white">Help</h3>
-          <ul className="mt-4 space-y-2.5 text-sm text-white/65">
+        <div className="col-span-1">
+          <h3 className="font-heading text-[11px] font-semibold uppercase tracking-[0.14em] text-white sm:text-xs">Help</h3>
+          <ul className="mt-3 space-y-2 text-[13px] text-white/65 sm:mt-4 sm:space-y-2.5 sm:text-sm">
             <li><Link href="/orders" className="cursor-pointer transition-colors hover:text-white">Order Tracking</Link></li>
             <li><Link href="/track" className="cursor-pointer transition-colors hover:text-white">Track as Guest</Link></li>
             <li><Link href="/account" className="cursor-pointer transition-colors hover:text-white">My Account</Link></li>
@@ -135,9 +135,9 @@ export function SiteFooter() {
           </ul>
         </div>
 
-        <div>
-          <h3 className="font-heading text-xs font-semibold uppercase tracking-[0.14em] text-white">Contact</h3>
-          <ul className="mt-4 space-y-3 text-sm text-white/65">
+        <div className="col-span-2 md:col-span-1">
+          <h3 className="font-heading text-[11px] font-semibold uppercase tracking-[0.14em] text-white sm:text-xs">Contact</h3>
+          <ul className="mt-3 space-y-2.5 text-[13px] text-white/65 sm:mt-4 sm:space-y-3 sm:text-sm">
             <li className="flex items-start gap-2.5">
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-secondary" />
               <span>NCWU Business Street, F1 2nd Floor, Zhengzhou, Henan, China</span>

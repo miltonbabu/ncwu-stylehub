@@ -3,56 +3,125 @@
 import { getSeasonalPromo } from "@/lib/seasonal";
 import { subscribeToClub } from "@/lib/api";
 import type { Category, Promotion } from "@/lib/types";
-import { imgFallback, cloudinaryImg } from "@/lib/utils";
-import { ArrowRight, BadgePercent, Headphones, RefreshCcw, ShieldCheck, Truck } from "lucide-react";
+import { cn, imgFallback, cloudinaryImg } from "@/lib/utils";
+import { ArrowRight, BadgePercent, ChevronLeft, ChevronRight, Headphones, Mail, RefreshCcw, ShieldCheck, Truck } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Badge } from "./ui/badge";
 
 export function CategoryGrid({ categories }: { categories: Category[] }) {
+  const scroller = useRef<HTMLDivElement>(null);
+  const paused = useRef(false);
+
+  // Slow, continuous drift with a seamless loop. Pauses on hover/touch and
+  // respects reduced-motion preferences.
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el || categories.length === 0) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let raf = 0;
+    let last = performance.now();
+    const step = (now: number) => {
+      const dt = Math.min(now - last, 64);
+      last = now;
+      if (!paused.current) {
+        const setWidth = el.scrollWidth / 3;
+        el.scrollLeft += dt * 0.018;
+        if (el.scrollLeft >= setWidth) el.scrollLeft -= setWidth;
+      }
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [categories.length]);
+
+  const nudge = (direction: -1 | 1) => {
+    scroller.current?.scrollBy({ left: direction * 280, behavior: "smooth" });
+  };
+
   return (
-    <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
-      <div className="mb-8 flex items-end justify-between">
+    <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
+      <div className="mb-6 flex items-end justify-between gap-4">
         <div>
           <p className="eyebrow text-primary">Browse</p>
           <h2 className="mt-1.5 font-heading text-2xl font-bold text-brand-text sm:text-3xl">
             Shop by Category
           </h2>
         </div>
-        <Link
-          href="/shop"
-          className="link-underline hidden items-center gap-1.5 text-sm font-semibold text-primary sm:inline-flex"
-        >
-          View all <ArrowRight className="h-4 w-4" />
-        </Link>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => nudge(-1)}
+            aria-label="Scroll categories left"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-gray-200 bg-white text-brand-text shadow-sm transition-all hover:border-primary/30 hover:text-primary hover:shadow-md active:scale-95"
+          >
+            <ChevronLeft className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => nudge(1)}
+            aria-label="Scroll categories right"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-gray-200 bg-white text-brand-text shadow-sm transition-all hover:border-primary/30 hover:text-primary hover:shadow-md active:scale-95"
+          >
+            <ChevronRight className="h-3.5 w-3.5" />
+          </button>
+          <Link
+            href="/shop"
+            className="link-underline ml-2 hidden items-center gap-1.5 text-sm font-semibold text-primary lg:inline-flex"
+          >
+            View all <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
       </div>
 
-      <div className="stagger-fade grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-        {categories.map((cat) => (
-          <Link
-            key={cat.id}
-            href={`/shop?category=${cat.slug}`}
-            className="group flex flex-col items-center gap-3"
+      <div
+        ref={scroller}
+        onMouseEnter={() => (paused.current = true)}
+        onMouseLeave={() => (paused.current = false)}
+        onPointerDown={() => (paused.current = true)}
+        onPointerUp={() => (paused.current = false)}
+        className="no-scrollbar flex overflow-x-auto"
+      >
+        {[0, 1, 2].map((copy) => (
+          <div
+            key={copy}
+            aria-hidden={copy > 0}
+            className="flex shrink-0 gap-3 pr-3 sm:gap-4 sm:pr-4"
           >
-            <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-brand-soft ring-1 ring-black/5 transition-all duration-300 group-hover:-translate-y-1.5 group-hover:shadow-lift">
-              <img
-                src={cloudinaryImg(cat.image_url, { width: 400, height: 400 })}
-                alt={cat.name}
-                loading="lazy"
-                onError={(e) => {
-                  (e.target as HTMLImageElement).src = imgFallback(`cat-${cat.slug}`);
-                }}
-                className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.08]"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-brand-text/35 via-brand-text/0 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-            </div>
-            <div className="text-center">
-              <p className="font-heading text-sm font-semibold text-brand-text transition-colors duration-200 group-hover:text-primary">
-                {cat.name}
-              </p>
-              <p className="mt-0.5 line-clamp-1 text-xs text-gray-400 transition-colors group-hover:text-gray-600">{cat.description}</p>
-            </div>
-          </Link>
+            {categories.map((cat) => (
+              <Link
+                key={`${copy}-${cat.id}`}
+                href={`/shop?category=${cat.slug}`}
+                tabIndex={copy > 0 ? -1 : undefined}
+                className="group relative w-[130px] shrink-0 sm:w-[150px] lg:w-[170px]"
+              >
+                <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-brand-soft ring-1 ring-black/5 transition-all duration-300 group-hover:-translate-y-1 group-hover:shadow-lift">
+                  <img
+                    src={cloudinaryImg(cat.image_url, { width: 360, height: 450 })}
+                    alt={cat.name}
+                    loading="lazy"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).src = imgFallback(`cat-${cat.slug}`);
+                    }}
+                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.07]"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/0" />
+                  <div className="absolute inset-x-0 bottom-0 p-3">
+                    <p className="font-heading text-[13px] font-semibold leading-tight text-white sm:text-sm">
+                      {cat.name}
+                    </p>
+                    <p className="mt-0.5 line-clamp-1 text-[9.5px] leading-snug text-white/65 transition-colors group-hover:text-white/85 sm:line-clamp-2 sm:text-[10px]">
+                      {cat.description}
+                    </p>
+                    <span className="mt-1.5 inline-flex items-center gap-1 text-[8.5px] font-bold uppercase tracking-[0.14em] text-white/75 transition-all duration-300 group-hover:gap-1.5 group-hover:text-white">
+                      Shop <ArrowRight className="h-2.5 w-2.5" />
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
         ))}
       </div>
     </section>
@@ -181,23 +250,36 @@ export function TrustSection() {
               You&apos;re in! Check your inbox for your 10% welcome code.
             </p>
           ) : (
-            <form onSubmit={join} className="mx-auto mt-6 flex max-w-md flex-col gap-3 sm:flex-row">
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="Enter your email"
-                aria-label="Email address"
-                className="h-12 flex-1 rounded-full border border-white/20 bg-white/10 px-5 text-sm text-white backdrop-blur-sm transition-all duration-200 placeholder:text-white/45 focus:border-white/50 focus:bg-white/15 focus:outline-none focus:ring-2 focus:ring-white/20"
-              />
-              <button
-                type="submit"
-                disabled={status === "loading"}
-                className="h-12 cursor-pointer rounded-full bg-accent px-7 text-sm font-semibold text-white shadow-lg shadow-accent/25 transition-all duration-200 hover:-translate-y-0.5 hover:bg-accent-dark hover:shadow-accent/35 disabled:cursor-wait disabled:opacity-70"
+            <form onSubmit={join} className="mx-auto mt-7 w-full max-w-lg text-left">
+              <div
+                className={cn(
+                  "flex flex-col gap-2 rounded-2xl bg-white p-2 shadow-xl shadow-black/25 transition-all duration-200 sm:flex-row sm:items-center sm:rounded-full",
+                  error
+                    ? "ring-2 ring-red-300/70"
+                    : "ring-1 ring-black/5 focus-within:ring-2 focus-within:ring-accent/40",
+                )}
               >
-                {status === "loading" ? "Joining…" : "Subscribe"}
-              </button>
+                <div className="relative flex min-w-0 flex-1 items-center">
+                  <Mail className="pointer-events-none absolute left-4 h-4 w-4 text-primary/60" aria-hidden />
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="Your email address"
+                    aria-label="Email address"
+                    className="h-11 w-full rounded-full bg-transparent pl-11 pr-3 text-sm font-medium text-brand-text placeholder:font-normal placeholder:text-gray-400 focus:outline-none"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={status === "loading"}
+                  className="inline-flex h-11 w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-gradient-to-r from-primary to-accent px-6 text-sm font-semibold text-white shadow-md shadow-primary/25 transition-all duration-200 hover:brightness-105 active:scale-[0.99] disabled:cursor-wait disabled:opacity-70 sm:w-auto"
+                >
+                  {status === "loading" ? "Joining…" : "Subscribe"}
+                  {status !== "loading" && <ArrowRight className="h-4 w-4" aria-hidden />}
+                </button>
+              </div>
             </form>
           )}
           {error && <p className="mt-3 text-xs font-medium text-red-200">{error}</p>}
