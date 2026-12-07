@@ -22,7 +22,7 @@ public class DataSourceConfig {
         if (url == null || url.isBlank()) {
             DriverManagerDataSource ds = new DriverManagerDataSource();
             ds.setDriverClassName("org.h2.Driver");
-            ds.setUrl("jdbc:h2:file:./data/stylehub;DB_CLOSE_DELAY=-1");
+            ds.setUrl("jdbc:h2:file:" + h2Path() + ";DB_CLOSE_DELAY=-1");
             ds.setUsername("sa");
             ds.setPassword("");
             return ds;
@@ -50,6 +50,12 @@ public class DataSourceConfig {
         ds.setUsername(user != null ? user : "postgres");
         ds.setPassword(pass != null ? pass : "");
         return ds;
+    }
+
+    /** Local H2 file, relative to the process working directory unless H2_PATH overrides it. */
+    private static String h2Path() {
+        String path = System.getenv("H2_PATH");
+        return path == null || path.isBlank() ? "./data/stylehub" : path;
     }
 
     private static String env(String key) {
