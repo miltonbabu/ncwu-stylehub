@@ -97,11 +97,6 @@ The project is intentionally small enough to run on one 2 GB EC2 instance while 
 
 ### System context
 
-![System context: browser, Next.js on Vercel, Spring Boot API on EC2, Supabase PostgreSQL, optional Cloudinary and Resend](docs/diagrams/system-context.png)
-
-<details>
-<summary>Diagram source</summary>
-
 ```mermaid
 flowchart LR
   Browser["Shopper or administrator<br/>desktop and mobile browser"]
@@ -118,16 +113,9 @@ flowchart LR
   API -->|HTTPS API| Mail
 ```
 
-</details>
-
 The frontend never connects directly to PostgreSQL and never holds a database password, JWT signing secret, Cloudinary secret, or Resend API key. All privileged work happens in the Java API.
 
 ### AWS deployment topology
-
-![AWS deployment topology: Vercel frontend, DNS, Elastic IP, security group, EC2 with Nginx and Spring Boot containers, and managed Supabase, Cloudinary and Resend services](docs/diagrams/aws-topology.png)
-
-<details>
-<summary>Diagram source</summary>
 
 ```mermaid
 flowchart TB
@@ -167,8 +155,6 @@ flowchart TB
   API -->|HTTPS API| Mail
 ```
 
-</details>
-
 ### AWS services used
 
 | Service | Role in this project | Configuration |
@@ -183,11 +169,6 @@ flowchart TB
 > **AWS scope:** this project uses AWS for the API compute layer only. The frontend is on Vercel, the database is on Supabase, and images are optionally on Cloudinary. It does not use S3, CloudFront, RDS, an Application Load Balancer, Auto Scaling, ECS, EKS, or Lambda. That is deliberate: one small EC2 instance keeps the course deployment affordable and understandable. The trade-off is a single point of failure and no automatic scaling.
 
 ### Checkout and order flow
-
-![Checkout and order flow: customer, Next.js, Nginx, Spring Boot API, PostgreSQL and email notifications](docs/diagrams/checkout-flow.png)
-
-<details>
-<summary>Diagram source</summary>
 
 ```mermaid
 sequenceDiagram
@@ -211,8 +192,6 @@ sequenceDiagram
   A-->>W: Order JSON with tracking code
   W-->>C: Confirmation screen
 ```
-
-</details>
 
 Order totals, stock changes, and shipping are calculated on the server. The browser cart is a convenience layer; it is not trusted for prices or stock. Checkout accepts a JWT for signed-in customers or a `guest_email` for guests; guests can later look up the order with the order number and that email.
 
@@ -535,11 +514,6 @@ Hibernate runs with `ddl-auto=update`, so it can also add missing columns. Treat
 
 ### Schema overview
 
-![Database schema overview: users, catalog, orders, refunds, reviews, addresses and supporting tables](docs/diagrams/schema-overview.png)
-
-<details>
-<summary>Diagram source</summary>
-
 ```mermaid
 erDiagram
   USERS ||--o{ ORDERS : places
@@ -561,8 +535,6 @@ erDiagram
   ORDERS ||--o{ REFUND_REQUESTS : has
   ORDER_ITEMS ||--o{ REFUND_REQUESTS : refunded_by
 ```
-
-</details>
 
 | Table | Purpose |
 | --- | --- |
